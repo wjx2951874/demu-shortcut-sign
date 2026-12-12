@@ -1,0 +1,22 @@
+name: sign-shortcut
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'unsigned.shortcut'
+jobs:
+  sign:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 查看 shortcuts 版本
+        run: /usr/bin/shortcuts --help || true
+      - name: 签名
+        run: |
+          /usr/bin/shortcuts sign -m anyone -i unsigned.shortcut -o signed.shortcut || echo "SIGN_FAILED"
+          ls -la signed.shortcut || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcut
+          path: signed.shortcut
+          if-no-files-found: warn
